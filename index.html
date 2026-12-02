@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Album Pribadi Saya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0b0d12;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 40px 20px 80px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      filter: blur(130px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-kiri { background: #f59e0b; top: -150px; left: -150px; }
+    .glow-kanan { background: #6366f1; bottom: -150px; right: -150px; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .badge-atas {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 15px;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 32px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 18px;
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .filter-grup {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-filter {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-filter:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-filter.aktif {
+      background: #ffffff;
+      color: #0b0d12;
+    }
+
+    .aksi-grup {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-aksi {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-aksi:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .btn-tambah {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #0b0d12;
+    }
+
+    .btn-tambah:hover {
+      background: #fbbf24;
+    }
+
+    /* Grid Galeri */
+    .galeri-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 24px;
+    }
+
+    .item-foto {
+      position: relative;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      aspect-ratio: 4 / 5;
+    }
+
+    .item-foto:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .item-foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .item-foto:hover img {
+      transform: scale(1.06);
+    }
+
+    /* Tombol Hapus pada Kartu */
+    .btn-hapus-kartu {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 17, 23, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fca5a5;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.25s ease;
+    }
+
+    .item-foto:hover .btn-hapus-kartu {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .btn-hapus-kartu:hover {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+      transform: scale(1.08);
+    }
+
+    .overlay-info {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8, 10, 15, 0.92) 0%, rgba(8, 10, 15, 0.2) 50%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px;
+      opacity: 0.92;
+      transition: opacity 0.3s ease;
+    }
+
+    .tag-kategori {
+      align-self: flex-start;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .overlay-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .overlay-info p {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    /* Pesan Kosong */
+    .kosong-info {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      color: #94a3b8;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 9, 0.95);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .lightbox.buka {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-konten {
+      position: relative;
+      max-width: 90%;
+      max-height: 74vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-konten img {
+      max-width: 100%;
+      max-height: 74vh;
+      border-radius: 16px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+    }
+
+    .lightbox-teks {
+      text-align: center;
+      margin-top: 16px;
+      max-width: 600px;
+    }
+
+    .lightbox-teks h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .lightbox-teks p {
+      color: #94a3b8;
+      font-size: 14.5px;
+      margin-bottom: 14px;
+    }
+
+    .btn-hapus-lb {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-hapus-lb:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .prev-btn { left: 24px; }
+    .next-btn { right: 24px; }
+
+    .close-btn {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #ffffff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* Toast Undo Hapus */
+    .toast-undo {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      padding: 12px 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .toast-undo.muncul {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .btn-undo {
+      background: #f59e0b;
+      color: #0b0d12;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    @media (hover: none) {
+      .btn-hapus-kartu {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 32px; }
+      .nav-btn { width: 38px; height: 38px; font-size: 16px; }
+      .prev-btn { left: 10px; }
+      .next-btn { right: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow glow-kiri"></div>
+  <div class="bg-glow glow-kanan"></div>
+
+  <div class="container">
+    <header>
+      <span class="badge-atas">Koleksi Kenangan • 2026</span>
+      <h1>Album Pribadi Saya</h1>
+      <p>Kumpulan potongan cerita, perjalanan, dan momen berharga yang tersimpan rapi dalam satu tempat.</p>
+    </header>
+
+    <!-- Toolbar Filter & Tombol -->
+    <div class="toolbar">
+      <div class="filter-grup">
+        <button class="btn-filter aktif" onclick="filterFoto('semua', this)">Semua</button>
+        <button class="btn-filter" onclick="filterFoto('keluarga', this)">Keluarga</button>
+        <button class="btn-filter" onclick="filterFoto('liburan', this)">Liburan</button>
+        <button class="btn-filter" onclick="filterFoto('spesial', this)">Momen Spesial</button>
+      </div>
+
+      <div class="aksi-grup">
+        <button class="btn-aksi" onclick="mulaiSlideshow()">▶ Putar Slideshow</button>
+        <button class="btn-aksi btn-tambah" onclick="document.getElementById('uploadFoto').click()">+ Tambah Foto</button>
+        <input type="file" id="uploadFoto" accept="image/*" multiple style="display: none;" onchange="tambahFotoLokal(event)">
+      </div>
+    </div>
+
+    <!-- Grid Galeri -->
+    <div class="galeri-grid" id="galeriGrid"></div>
+  </div>
+
+  <!-- Lightbox / Slideshow Viewer -->
+  <div class="lightbox" id="lightbox">
+    <button class="close-btn" onclick="tutupLightbox()">&times;</button>
+    <button class="nav-btn prev-btn" onclick="geserFoto(-1)">&#10094;</button>
+    <div class="lightbox-konten">
+      <img id="lbImg" src="" alt="Preview">
+    </div>
+    <div class="lightbox-teks">
+      <h2 id="lbJudul"></h2>
+      <p id="lbDeskripsi"></p>
+      <button class="btn-hapus-lb" onclick="hapusDariLightbox()">🗑️ Hapus Foto Ini</button>
+    </div>
+    <button class="nav-btn next-btn" onclick="geserFoto(1)">&#10095;</button>
+  </div>
+
+  <!-- Notifikasi Undo Hapus -->
+  <div class="toast-undo" id="toastUndo">
+    <span id="toastPesan">Foto dihapus dari album.</span>
+    <button class="btn-undo" onclick="batalkanHapus()">Batalkan</button>
+  </div>
+
+  <script>
+    let daftarFoto = [
+      {
+        id: 1,
+        src: "foto1.jpg",
+        judul: "Kebersamaan di Rumah",
+        kategori: "keluarga",
+        deskripsi: "Tawa hangat bersama orang-orang tersayang di akhir pekan."
+      },
+      {
+        id: 2,
+        src: "foto2.jpg",
+        judul: "Menikmati Senja",
+        kategori: "liburan",
+        deskripsi: "Perjalanan singkat melepas penat sambil menatap langit sore."
+      },
+      {
+        id: 3,
+        src: "foto3.jpg",
+        judul: "Sahabat & Pelindung",
+        kategori: "spesial",
+        deskripsi: "Momen sederhana yang selalu berhasil membuat hari terasa lebih ringan."
+      },
+      {
+        id: 4,
+        src: "foto4.jpg",
+        judul: "Langkah Baru",
+        kategori: "spesial",
+        deskripsi: "Catatan kecil dari perjalanan hidup yang patut disyukuri."
+      },
+      {
+        id: 5,
+        src: "foto5.jpg",
+        judul: "Eksplorasi Alam",
+        kategori: "liburan",
+        deskripsi: "Udara segar dan pemandangan tenang jauh dari keramaian."
+      },
+      {
+        id: 6,
+        src: "foto6.jpg",
+        judul: "Makan Malam Bersama",
+        kategori: "keluarga",
+        deskripsi: "Cerita panjang di meja makan yang tidak pernah ada habisnya."
+      }
+    ];
+
+    let kategoriAktif = 'semua';
+    let fotoTampil = [...daftarFoto];
+    let indeksAktif = 0;
+    let timerSlideshow = null;
+    let fotoTerhapusTerakhir = null;
+    let posisiTerhapusTerakhir = -1;
+    let timerToast = null;
+
+    const gridEl = document.getElementById('galeriGrid');
+
+    function renderGaleri() {
+      gridEl.innerHTML = '';
+      fotoTampil = kategoriAktif === 'semua'
+        ? daftarFoto
+        : daftarFoto.filter(item => item.kategori === kategoriAktif);
+
+      if (fotoTampil.length === 0) {
+        gridEl.innerHTML = `
+          <div class="kosong-info">
+            <p>Belum ada foto di kategori ini. Klik <strong>+ Tambah Foto</strong> untuk menambahkan.</p>
+          </div>
+        `;
+        return;
+      }
+
+      fotoTampil.forEach((foto, index) => {
+        const card = document.createElement('div');
+        card.className = 'item-foto';
+        card.onclick = () => bukaLightbox(index);
+        card.innerHTML = `
+          <button class="btn-hapus-kartu" title="Hapus foto" onclick="event.stopPropagation(); hapusFoto(${foto.id})">🗑️</button>
+          <img src="${foto.src}" alt="${foto.judul}" onerror="this.src='https://placehold.co/600x750/1e293b/cbd5e1?text=${encodeURIComponent(foto.src)}'">
+          <div class="overlay-info">
+            <span class="tag-kategori">${foto.kategori}</span>
+            <h3>${foto.judul}</h3>
+            <p>${foto.deskripsi}</p>
+          </div>
+        `;
+        gridEl.appendChild(card);
+      });
+    }
+
+    function filterFoto(kategori, tombol) {
+      kategoriAktif = kategori;
+      document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('aktif'));
+      tombol.classList.add('aktif');
+      renderGaleri();
+    }
+
+    function tambahFotoLokal(event) {
+      const files = Array.from(event.target.files);
+      files.forEach(file => {
+        const urlSementara = URL.createObjectURL(file);
+        const namaTanpaEkstensi = file.name.replace(/\.[^/.]+$/, "");
+        daftarFoto.unshift({
+          id: Date.now() + Math.random(),
+          src: urlSementara,
+          judul: namaTanpaEkstensi,
+          kategori: "spesial",
+          deskripsi: "Ditambahkan ke album pribadi pada 2026."
+        });
+      });
+      event.target.value = '';
+      renderGaleri();
+    }
+
+    function hapusFoto(idFoto) {
+      const indexAsli = daftarFoto.findIndex(item => item.id === idFoto);
+      if (indexAsli === -1) return;
+
+      const target = daftarFoto[indexAsli];
+      if (!confirm(`Hapus foto "${target.judul}" dari album?`)) return;
+
+      fotoTerhapusTerakhir = target;
+      posisiTerhapusTerakhir = indexAsli;
+      daftarFoto.splice(indexAsli, 1);
+
+      renderGaleri();
+      tampilkanToastUndo(`Foto "${target.judul}" dihapus.`);
+    }
+
+    function hapusDariLightbox() {
+      const fotoSaatIni = fotoTampil[indeksAktif];
+      if (!fotoSaatIni) return;
+
+      const indexAsli = daftarFoto.findIndex(item => item.id === fotoSaatIni.id);
+      if (indexAsli === -1) return;
+
+      if (!confirm(`Hapus foto "${fotoSaatIni.judul}" dari album?`)) return;
+
+      fotoTerhapusTerakhir = fotoSaatIni;
+      posisiTerhapusTerakhir = indexAsli;
+      daftarFoto.splice(indexAsli, 1);
+
+      renderGaleri();
+      tampilkanToastUndo(`Foto "${fotoSaatIni.judul}" dihapus.`);
+
+      if (fotoTampil.length === 0) {
+        tutupLightbox();
+      } else {
+        indeksAktif = indeksAktif % fotoTampil.length;
+        updateLightbox();
+      }
+    }
+
+    function tampilkanToastUndo(pesan) {
+      const toast = document.getElementById('toastUndo');
+      document.getElementById('toastPesan').textContent = pesan;
+      toast.classList.add('muncul');
+
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => {
+        toast.classList.remove('muncul');
+        fotoTerhapusTerakhir = null;
+      }, 5000);
+    }
+
+    function batalkanHapus() {
+      if (!fotoTerhapusTerakhir) return;
+      daftarFoto.splice(posisiTerhapusTerakhir, 0, fotoTerhapusTerakhir);
+      fotoTerhapusTerakhir = null;
+      document.getElementById('toastUndo').classList.remove('muncul');
+      renderGaleri();
+    }
+
+    // Lightbox & Slideshow
+    function bukaLightbox(index) {
+      indeksAktif = index;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('buka');
+    }
+
+    function updateLightbox() {
+      const data = fotoTampil[indeksAktif];
+      if (!data) return;
+      document.getElementById('lbImg').src = data.src;
+      document.getElementById('lbJudul').textContent = data.judul;
+      document.getElementById('lbDeskripsi').textContent = data.deskripsi;
+    }
+
+    function geserFoto(arah) {
+      if (fotoTampil.length === 0) return;
+      indeksAktif = (indeksAktif + arah + fotoTampil.length) % fotoTampil.length;
+      updateLightbox();
+    }
+
+    function tutupLightbox() {
+      document.getElementById('lightbox').classList.remove('buka');
+      clearInterval(timerSlideshow);
+      timerSlideshow = null;
+    }
+
+    function mulaiSlideshow() {
+      if (fotoTampil.length === 0) return;
+      bukaLightbox(0);
+      clearInterval(timerSlideshow);
+      timerSlideshow = setInterval(() => {
+        geserFoto(1);
+      }, 3000);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('buka')) return;
+      if (e.key === 'ArrowRight') geserFoto(1);
+      if (e.key === 'ArrowLeft') geserFoto(-1);
+      if (e.key === 'Escape') tutupLightbox();
+    });
+
+    renderGaleri();
+  </script>
+
+</body>
+</html>
